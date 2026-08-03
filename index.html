@@ -31,9 +31,13 @@ h1{font-size:2.3rem; margin:0 0 6px; letter-spacing:-.01em}
 .linkbtn{background:none; border:none; color:var(--accent); font:inherit; font-weight:500;
   cursor:pointer; padding:6px 0}
 .guidelines{background:var(--card); border:1px solid var(--border); border-radius:18px;
-  padding:8px 26px; margin:0 0 28px; display:none}
+  padding:18px 26px 22px; margin:0 0 28px; display:none}
 .guidelines.open{display:block}
-.guidelines li{margin:10px 0}
+.guidelines ul{margin:0 0 4px; padding-left:1.2em}
+.guidelines li{margin:10px 0; line-height:1.55}
+.guidelines h3{font-size:.82rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--accent); margin:20px 0 6px}
+.guidelines h3:first-child{margin-top:0}
 
 /* toolbar */
 .toolbar{position:sticky; top:0; z-index:20; background:var(--bg); padding:12px 0 10px; margin-bottom:6px}
@@ -178,15 +182,29 @@ input[type="search"]{flex:1; min-width:220px; padding:13px 14px; border-radius:1
   <button class="linkbtn" id="rulesToggle">Trading rules ▾</button>
 </div>
 
-<ul class="guidelines" id="rules">
-  <li>I trade 1:1 and respect all NFT dates.</li>
-  <li>I am open to trading up to 10 videos at a time.</li>
-  <li>I will gift up to 2 videos at a time. Please ensure the video is giftable and note this in your request.</li>
-  <li>Mega is preferred, however I also accept Google Drive.</li>
-  <li>I aim to trade originals only, however cannot guarantee this.</li>
-  <li>I aim to respond within 2–3 days; if not, please email me directly.</li>
-  <li>If you notice errors, please let me know so I can fix them.</li>
-</ul>
+<div class="guidelines" id="rules">
+  <h3>General</h3>
+  <ul>
+    <li>I aim to respond within 2–3 days; if not, please email me directly at <a href="mailto:mazing2261@protonmail.com">mazing2261@protonmail.com</a>.</li>
+    <li>If you notice errors, please let me know so I can fix them.</li>
+    <li>Please don't be offended if I point out rips in your collection. It's completely up to you what you wish to collect, and I don't do it to criticise — it can be hard to tell if a file is original when it's being circulated widely, especially when starting out. I let you know so you can make decisions about what to do with them.</li>
+    <li>Please include both file type and file size with your list so I can check the details. If they're not listed, I'll probably reach out to ask before trading.</li>
+  </ul>
+
+  <h3>Trades</h3>
+  <ul>
+    <li>I trade 1:1 for videos and respect all NFT dates.</li>
+    <li>I am open to trading up to 10 videos at a time.</li>
+    <li>If you initiate the trade, I will ask you to send your links first.</li>
+    <li>I aim to trade original files only. If I'm aware there are non-original versions in my collection, I'll indicate that in the notes. If you have originals of any of these videos, please reach out — I'd love to trade for them.</li>
+  </ul>
+
+  <h3>Gifting</h3>
+  <ul>
+    <li>I will gift up to 2 videos at a time. Please ensure the video is giftable and note this in your request.</li>
+    <li>Please don't send another gift request as soon as I've sent you the videos you asked for, or use multiple email addresses to get around this — it's usually quite easy to tell. I genuinely enjoy helping new members of the community, but gifting takes time and effort, so I'd really appreciate everyone respecting the limit so I have the capacity to support as many people as possible who are starting out.</li>
+  </ul>
+</div>
 
 <div class="toolbar">
   <div class="toolbar-row">
