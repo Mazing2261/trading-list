@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>My Collection</title>
+<title>Mazing's Video Collection</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
 <style>
@@ -21,6 +21,9 @@ body{
 }
 a{color:var(--accent)}
 h1{font-size:2.3rem; margin:0 0 6px; letter-spacing:-.01em}
+.collection-nav{display:inline-flex; gap:4px; background:var(--soft); border-radius:999px; padding:4px; margin-bottom:18px}
+.collection-nav a{padding:8px 18px; border-radius:999px; font-weight:600; font-size:.9rem; color:var(--muted); text-decoration:none}
+.collection-nav a.active{background:var(--card); color:var(--accent); box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .subtitle{color:var(--muted); margin:0 0 18px}
 
 /* status + rules */
@@ -38,6 +41,16 @@ h1{font-size:2.3rem; margin:0 0 6px; letter-spacing:-.01em}
 .guidelines h3{font-size:.82rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
   color:var(--accent); margin:20px 0 6px}
 .guidelines h3:first-child{margin-top:0}
+.encora-link{background:var(--soft); border-radius:999px; padding:6px 14px; text-decoration:none}
+.encora-link:hover{background:var(--accent-soft)}
+.subsection{border-top:1px solid var(--border); margin-top:14px; padding-top:6px}
+.subsection:first-of-type{margin-top:6px}
+.subToggle{display:flex; align-items:center; width:100%; background:none; border:none; cursor:pointer;
+  font:inherit; font-size:.82rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--accent); padding:10px 0; text-align:left}
+.subContent{display:none; padding-bottom:4px}
+.subContent.open{display:block}
+
 
 /* toolbar */
 .toolbar{position:sticky; top:0; z-index:20; background:var(--bg); padding:12px 0 10px; margin-bottom:6px}
@@ -157,6 +170,8 @@ input[type="search"]{flex:1; min-width:220px; padding:13px 14px; border-radius:1
 .sel-list li{display:flex; gap:8px; align-items:center; background:var(--soft); border-radius:11px;
   padding:9px 12px; margin-bottom:7px; font-size:.88rem}
 .sel-list .rm{margin-left:auto; background:none; border:none; color:var(--muted); cursor:pointer; font-size:1.1rem; line-height:1}
+.sel-tag{display:inline-block; font-weight:700; font-size:.68rem; letter-spacing:.04em; color:var(--accent);
+  background:var(--accent-soft); border-radius:6px; padding:1px 6px; margin-right:6px; vertical-align:middle}
 .sheet label{display:block; font-size:.82rem; color:var(--muted); margin:14px 0 6px}
 .sheet label.gift-check{display:flex; align-items:center; gap:9px; color:var(--text); font-size:.95rem; cursor:pointer}
 .sheet label.gift-check input{width:auto; accent-color:var(--accent)}
@@ -174,39 +189,57 @@ input[type="search"]{flex:1; min-width:220px; padding:13px 14px; border-radius:1
 </head>
 <body>
 
-<h1>My Collection</h1>
+<div class="collection-nav">
+  <a href="index.html" class="active">Videos</a>
+  <a href="audio.html">Audio</a>
+</div>
+
+<h1>Mazing's Video Collection</h1>
 <p class="subtitle">Browse or search the catalogue, pick anything you're after, and send a trade request.</p>
 
 <div class="statusline">
   <span class="pill"><span class="dot"></span>Open for trades</span>
   <button class="linkbtn" id="rulesToggle">Trading rules ▾</button>
+  <a class="linkbtn encora-link" href="https://encora.it/traders/mazing/collection" target="_blank" rel="noopener">Encora ↗</a>
 </div>
 
 <div class="guidelines" id="rules">
-  <h3>General</h3>
-  <ul>
-    <li>I aim to respond within 3-4 days; if you don't hear back it's likely I've missed the message so please email me directly at <a href="mailto:mazing2261@protonmail.com">mazing2261@protonmail.com</a>.</li>
-    <li> I send all my links from Mega and prefer to trade through Mega and Google Drive if possible, but will accept other links on a case by case basis. Please do not send Youtube links - I will not accept them </li>
-    <li>If you notice errors, please let me know so I can fix them. Also, please reach out if there are any issues with the files you receive - I endeavour to check them but haven't watched every video in its entirety.</li>
-    <li> The info files will be correct as of the time I received the video. If you believe they are wrong or have been updated please let me know so I can update them and send you the latest listing details </li> 
+  <div class="subsection">
+    <button class="subToggle open" type="button">General ▴</button>
+    <div class="subContent open">
+      <ul>
+    <li>I aim to respond within 3–4 days; if you don't hear back it's likely I've missed the message, so please email me directly at <a href="mailto:mazing2261@protonmail.com">mazing2261@protonmail.com</a>.</li>
+    <li>I send all my links from Mega and prefer to trade through Mega and Google Drive if possible, but will accept other links on a case-by-case basis. Please do not send YouTube links — I will not accept them.</li>
+    <li>If you notice errors, please let me know so I can fix them. Also, please reach out if there are any issues with the files you receive — I endeavour to check them but haven't watched every video in its entirety.</li>
+    <li>The info files will be correct as of the time I received the video. If you believe they are wrong or have been updated, please let me know so I can update them and send you the latest listing details.</li>
     <li>Please don't be offended if I point out rips in your collection. It's completely up to you what you wish to collect, and I don't do it to criticise — it can be hard to tell if a file is original when it's being circulated widely. I let you know so you can make decisions about what to do with them.</li>
     <li>Please include both file type and file size with your list so I can check the details. If they're not listed, I'll probably reach out to ask before trading.</li>
-    <li> I'm always happy to help new traders - if you have questions about trading or file details please feel free to email me and I'll help if I can. </li>
-  </ul>
+    <li>I'm always happy to help new traders — if you have questions about trading or file details, please feel free to email me and I'll help if I can.</li>
+      </ul>
+    </div>
+  </div>
 
-  <h3>Trades</h3>
-  <ul>
-    <li>I trade 1:1 for videos and respect all NFT dates.</li>
-    <li>I am open to trading up to 10 videos at a time.</li>
-    <li>If you initiate the trade, I will ask you to send your links first.</li>
-    <li>I aim to trade original files only. If I'm aware there are non-original versions in my collection, I'll indicate that in the notes. If you have originals of any of these videos, please reach out — I'd love to trade for them.</li>
-  </ul>
+  <div class="subsection">
+    <button class="subToggle" type="button">Trades ▾</button>
+    <div class="subContent">
+      <ul>
+        <li>I trade 1:1 for videos and respect all NFT dates.</li>
+        <li>I am open to trading up to 10 videos at a time.</li>
+        <li>If you initiate the trade, I will ask you to send your links first.</li>
+        <li>I aim to trade original files only. If I'm aware there are non-original versions in my collection, I'll indicate that in the notes. If you have originals of any of these videos, please reach out — I'd love to trade for them.</li>
+      </ul>
+    </div>
+  </div>
 
-  <h3>Gifting</h3>
-  <ul>
-    <li>I will gift up to 2 videos at a time. Please ensure the video is giftable and note this in your request.</li>
-    <li>Please don't send another gift request as soon as I've sent you the videos you asked for, or use multiple email addresses to get around this — it's usually quite easy to tell. I genuinely enjoy helping new members of the community, but gifting takes time and effort, so I'd really appreciate everyone respecting the limit so I have the capacity to support as many people as possible who are starting out.</li>
-  </ul>
+  <div class="subsection">
+    <button class="subToggle" type="button">Gifting ▾</button>
+    <div class="subContent">
+      <ul>
+        <li>I will gift up to 2 videos at a time. Please ensure the video is giftable and note this in your request.</li>
+        <li>Please don't send another gift request as soon as I've sent you the videos you asked for, or use multiple email addresses to get around this — it's usually quite easy to tell. I genuinely enjoy helping new members of the community, but gifting takes time and effort, so I'd really appreciate everyone respecting the limit so I have the capacity to support as many people as possible who are starting out.</li>
+      </ul>
+    </div>
+  </div>
 </div>
 
 <div class="toolbar">
@@ -246,7 +279,7 @@ input[type="search"]{flex:1; min-width:220px; padding:13px 14px; border-radius:1
       <label class="gift-check"><input type="checkbox" name="gift" id="giftCheck" value="Yes"> Tick this box if you're asking for a gift</label>
       <label>Comments / questions (optional)</label>
       <textarea name="comments" rows="4" placeholder="Anything you want me to know"></textarea>
-      <input type="hidden" name="Recordings requested" id="formTitles">
+      <input type="hidden" name="Items requested" id="formTitles">
       <input type="hidden" name="subject" id="formSubject">
       <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
       <div class="form-error" id="formError" hidden></div>
@@ -267,10 +300,21 @@ input[type="search"]{flex:1; min-width:220px; padding:13px 14px; border-radius:1
 </div>
 
 <script>
-const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSoRy5TtpW0igavzsGeFPJyxVmfShOncsDrRO_e3CI0MjASPeoL3KJCIs121cMyfwQdzKntycu-BAV3/pub?output=csv";
+const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSoRy5TtpW0igavzsGeFPJyxVmfShOncsDrRO_e3CI0MjASPeoL3KJCIs121cMyfwQdzKntycu-BAV3/pub?gid=0&single=true&output=csv";
+const MEDIA = "video";
+const OTHER_MEDIA = "audio";
+const LS_KEY = "sel_video";
+const LS_OTHER_KEY = "sel_audio";
 
 let rows = [];
-const selected = new Map(); // id -> {title, location, date, master, link}
+function loadSelections(key){
+  try{ const raw=localStorage.getItem(key); if(!raw) return new Map(); return new Map(JSON.parse(raw)); }
+  catch(e){ return new Map(); }
+}
+function saveSelections(key, map){ try{ localStorage.setItem(key, JSON.stringify([...map.entries()])); }catch(e){} }
+function otherSelections(){ return loadSelections(LS_OTHER_KEY); }
+
+const selected = loadSelections(LS_KEY); // id -> {title, location, date, master, link, giftable}
 const openTitles = new Set();
 const openItems = new Set();
 const state = { search:"", letter:"ALL", type:"", format:"", location:"", master:"", giftable:false, nft:"" };
@@ -447,7 +491,13 @@ function renderItem(r){
 
   const top=document.createElement("div"); top.className="item-top";
   const cb=document.createElement("input"); cb.type="checkbox"; cb.checked=selected.has(id);
-  cb.onchange=()=>{ cb.checked?selected.set(id,{title:get.title(r),location:get.location(r),date:get.date(r),master:get.master(r),link:get.link(r),giftable:isGift(r)}):selected.delete(id); updateTray(); };
+  cb.onchange=()=>{
+    cb.checked
+      ? selected.set(id,{title:get.title(r),location:get.location(r),date:get.date(r),master:get.master(r),link:get.link(r),giftable:isGift(r)})
+      : selected.delete(id);
+    saveSelections(LS_KEY, selected);
+    updateTray();
+  };
 
   const main=document.createElement("div"); main.className="item-main";
   const line=document.createElement("div"); line.className="item-line";
@@ -522,22 +572,30 @@ function updateFilterCount(){
 
 /* ---- request tray + modal ---- */
 function updateTray(){
-  const n=selected.size;
+  const n=selected.size + otherSelections().size;
   document.getElementById("trayCount").textContent=n;
   document.getElementById("tray").classList.toggle("show", n>0);
 }
 function renderSelList(){
   const ul=document.getElementById("selList"); ul.innerHTML="";
-  if(!selected.size){ ul.innerHTML=`<li>No recordings selected yet — close this and tick some boxes.</li>`; }
-  selected.forEach((v,id)=>{
+  const other=otherSelections();
+  const total=selected.size+other.size;
+  if(!total){
+    ul.innerHTML=`<li>No items selected yet — close this and tick some boxes.</li>`;
+    document.getElementById("sendBtn").disabled=true;
+    return;
+  }
+  const addRow=(id,v,mediaLabel,onRemove)=>{
     const li=document.createElement("li");
     const label=[v.title, v.master, v.date].filter(Boolean).join(" — ");
-    li.innerHTML=`<span>${esc(label)}</span>`;
+    li.innerHTML=`<span><span class="sel-tag">${esc(mediaLabel.toUpperCase())}</span>${esc(label)}</span>`;
     const rm=document.createElement("button"); rm.className="rm"; rm.type="button"; rm.textContent="×";
-    rm.onclick=()=>{ selected.delete(id); renderSelList(); updateTray(); render(); };
+    rm.onclick=onRemove;
     li.appendChild(rm); ul.appendChild(li);
-  });
-  document.getElementById("sendBtn").disabled = !selected.size;
+  };
+  selected.forEach((v,id)=>addRow(id,v,MEDIA,()=>{ selected.delete(id); saveSelections(LS_KEY,selected); renderSelList(); updateTray(); render(); }));
+  other.forEach((v,id)=>addRow(id,v,OTHER_MEDIA,()=>{ other.delete(id); saveSelections(LS_OTHER_KEY,other); renderSelList(); updateTray(); }));
+  document.getElementById("sendBtn").disabled=false;
 }
 function openModal(){ renderSelList(); clearFormError(); document.getElementById("overlay").classList.add("show"); }
 function closeModal(){ document.getElementById("overlay").classList.remove("show"); }
@@ -565,6 +623,13 @@ document.getElementById("rulesToggle").onclick=function(){
   const open=document.getElementById("rules").classList.toggle("open");
   this.textContent="Trading rules "+(open?"▴":"▾");
 };
+document.querySelectorAll(".subToggle").forEach(btn=>{
+  const content=btn.nextElementSibling;
+  btn.onclick=()=>{
+    const open=content.classList.toggle("open");
+    btn.textContent=btn.textContent.replace(/[▾▴]$/,"").trim()+" "+(open?"▴":"▾");
+  };
+});
 document.getElementById("filterToggle").onclick=()=>document.getElementById("filters").classList.toggle("open");
 document.getElementById("search").addEventListener("input",e=>{ state.search=e.target.value.toLowerCase(); render(); });
 document.getElementById("openRequest").onclick=openModal;
@@ -584,11 +649,13 @@ function showFormError(msg){ const el=document.getElementById("formError"); el.t
 function clearFormError(){ const el=document.getElementById("formError"); el.textContent=""; el.hidden=true; }
 
 /* fingerprint a submission so we can spot an identical one sent moments later */
-function submissionFingerprint(gift){
+function submissionFingerprint(gift, other){
   const f=document.getElementById("tradeForm");
   const email=(f.email.value||"").trim().toLowerCase();
   const comments=(f.comments.value||"").trim();
-  const ids=[...selected.keys()].sort().join("|");
+  const ownIds=[...selected.keys()].map(id=>MEDIA+":"+id);
+  const otherIds=[...other.keys()].map(id=>OTHER_MEDIA+":"+id);
+  const ids=[...ownIds,...otherIds].sort().join("|");
   return [email, gift?"gift":"trade", ids, comments].join("§");
 }
 const DUP_WINDOW_MS = 5*60*1000; // block an identical resend within 5 minutes
@@ -603,35 +670,52 @@ document.getElementById("tradeForm").addEventListener("submit",e=>{
   clearFormError();
   const stop = msg => { e.preventDefault(); showFormError(msg); };
 
-  if(!selected.size) return stop("Please select at least one recording before sending.");
+  const other=otherSelections();
+  if(!selected.size && !other.size) return stop("Please select at least one item before sending.");
 
   const gift=document.getElementById("giftCheck").checked;
 
-  // gift box ticked, but some picks aren't giftable
+  // gift box ticked, but some picks aren't giftable (checked across both types)
   if(gift){
-    const notGiftable=[...new Set([...selected.values()].filter(v=>!v.giftable).map(v=>v.title))];
-    if(notGiftable.length)
+    const notGiftable=[];
+    selected.forEach(v=>{ if(!v.giftable) notGiftable.push(MEDIA.toUpperCase()+": "+v.title); });
+    other.forEach(v=>{ if(!v.giftable) notGiftable.push(OTHER_MEDIA.toUpperCase()+": "+v.title); });
+    const uniqueNG=[...new Set(notGiftable)];
+    if(uniqueNG.length)
       return stop("You've ticked “asking for a gift”, but these aren't marked giftable: "
-        + notGiftable.join(", ")
+        + uniqueNG.join(", ")
         + ". Please remove them from your selection, or untick the gift box if you're trading for them.");
   }
 
   // identical request sent moments ago
-  const fp=submissionFingerprint(gift);
+  const fp=submissionFingerprint(gift, other);
   if(isDuplicate(fp))
     return stop("It looks like you just sent this exact request a moment ago. If you didn't get a confirmation, please wait a few minutes before trying again so it isn't sent twice.");
 
   // all good — build the email fields and let it submit
-  const lines=[...selected.values()].map(v=>[v.title,v.master,v.date,v.location,v.link].filter(Boolean).join(" — "));
-  document.getElementById("formTitles").value=lines.join("\n");
+  const lineFor=(v,label)=>label.toUpperCase()+" - "+[v.title,v.master,v.date,v.location,v.link].filter(Boolean).join(" — ")+(v.giftable?" — Giftable":"");
+  const ownLines=[...selected.values()].map(v=>lineFor(v,MEDIA));
+  const otherLines=[...other.values()].map(v=>lineFor(v,OTHER_MEDIA));
+  const videoLines = MEDIA==="video" ? ownLines : otherLines;
+  const audioLines = MEDIA==="video" ? otherLines : ownLines;
+  document.getElementById("formTitles").value=[...videoLines,...audioLines].join("\n");
+
   const email=(document.getElementById("tradeForm").email.value||"").trim();
-  const n=selected.size;
-  const vids=n+" video"+(n===1?"":"s");
+  const vCount = MEDIA==="video" ? selected.size : other.size;
+  const aCount = MEDIA==="video" ? other.size : selected.size;
+  const parts=[];
+  if(vCount) parts.push(vCount+" video"+(vCount===1?"":"s"));
+  if(aCount) parts.push(aCount+" audio"+(aCount===1?"":"s"));
+  const summary=parts.join(" + ");
   // subject stays the same for a given person so their requests thread together
   document.getElementById("formSubject").value="Trade request — "+email;
   // sender name carries the at-a-glance detail without breaking threading
-  document.getElementById("formFromName").value=(gift?"GIFT · ":"Trade · ")+vids;
+  document.getElementById("formFromName").value=(gift?"GIFT · ":"Trade · ")+summary;
   rememberSubmit(fp);
+
+  // clear both sets of selections now that they're being sent together
+  saveSelections(LS_KEY, new Map());
+  saveSelections(LS_OTHER_KEY, new Map());
 
   // guard against double-clicks while the page navigates to the confirmation
   const b=document.getElementById("sendBtn");
