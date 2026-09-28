@@ -99,6 +99,19 @@ input[type="search"]:focus{outline:none; border-color:var(--accent)}
   margin:-4px 0 12px; background:var(--card)}
 .title-box.open{display:block}
 
+.group-btn{display:flex; align-items:center; gap:8px; width:100%; background:none; border:none;
+  border-bottom:1px solid var(--border); padding:12px 0; font:inherit; font-size:.92rem; font-weight:600;
+  color:var(--text); cursor:pointer; text-align:left; transition:color .15s var(--ease)}
+.group-btn:hover{color:var(--accent)}
+.group-btn .gcount{font-size:.74rem; font-weight:500; color:var(--muted); background:var(--soft);
+  border-radius:6px; padding:1px 8px}
+.group-btn .chev{margin-left:auto; color:var(--muted); display:inline-flex; transition:transform .15s var(--ease)}
+.group-btn[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.group-box{display:none}
+.group-box.open{display:block}
+.group-box .group-btn{padding-left:14px; font-size:.86rem; font-weight:500}
+.group-box .group-box{padding-left:14px}
+
 .item{padding:15px 0; border-bottom:1px solid var(--border)}
 .item:last-child{border-bottom:none}
 .item-top{display:flex; gap:11px; align-items:flex-start; position:relative}
@@ -186,6 +199,10 @@ input[type="search"]:focus{outline:none; border-color:var(--accent)}
 .sheet label{display:block; font-size:.82rem; color:var(--muted); margin:14px 0 6px}
 .sheet label.gift-check{display:flex; align-items:center; gap:9px; color:var(--text); font-size:.95rem; cursor:pointer}
 .sheet label.gift-check input{width:auto; accent-color:var(--accent)}
+.gift-warn{background:var(--warn-soft); border:1px solid #e3bdb5; border-radius:var(--radius-sm);
+  padding:12px 14px; margin-top:12px}
+.gift-warn p{margin:0 0 10px; font-size:.9rem; line-height:1.45; color:var(--warn)}
+.gift-warn label.gift-check{margin:0; font-size:.9rem}
 .sheet input, .sheet textarea{width:100%; padding:12px 13px; border-radius:var(--radius-sm); border:1px solid var(--border);
   background:var(--card); font:inherit; transition:border-color .15s var(--ease)}
 .sheet input:focus, .sheet textarea:focus{outline:none; border-color:var(--accent)}
@@ -291,6 +308,10 @@ input[type="search"]:focus{outline:none; border-color:var(--accent)}
       <label>Link to your collection / list (optional)</label>
       <input type="text" name="collection" placeholder="Encora, Google Sheet, etc.">
       <label class="gift-check"><input type="checkbox" name="gift" id="giftCheck" value="Yes"> Tick this box if you're asking for a gift</label>
+      <div class="gift-warn" id="giftWarn" hidden>
+        <p id="giftWarnText"></p>
+        <label class="gift-check"><input type="checkbox" name="Gift limit acknowledged" id="giftAck" value="Yes" disabled> I understand gifts are limited to 2 at a time</label>
+      </div>
       <label>Comments / questions (optional)</label>
       <textarea name="comments" rows="4" placeholder="Anything you want me to know"></textarea>
       <input type="hidden" name="Items requested" id="formTitles">
@@ -330,6 +351,12 @@ function otherSelections(){ return loadSelections(LS_OTHER_KEY); }
 
 const selected = loadSelections(LS_KEY); // id -> {title, location, date, master, link, giftable}
 const openTitles = new Set();
+const openGroups = new Set();
+const YEAR_SPLIT_AT = 20;
+const MONTH_SPLIT_AT = 100;
+const GIFT_LIMIT = 2;
+const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const CHEV = '<svg width="14" height="14" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 4L12 9L7 14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const openItems = new Set();
 const state = { search:"", letter:"ALL", type:"", format:"", location:"", master:"", giftable:false, nft:"" };
 
@@ -494,9 +521,74 @@ function renderTitle(title, entries){
     btn.setAttribute("aria-expanded", open?"true":"false");
     open?openTitles.add(title):openTitles.delete(title);
   };
-  entries.forEach(r=>box.appendChild(renderItem(r)));
+  fillTitleBox(box, title, entries);
   frag.append(btn, box);
   return frag;
+}
+
+function dateParts(r){
+  const d = get.date(r);
+  const y = d.match(/\b(19|20)\d{2}\b/);
+  const m = MONTH_NAMES.findIndex(n => new RegExp("\\b" + n.slice(0,3), "i").test(d));
+  const dd = d.match(/^\s*(\d{1,2})\b/);
+  return { year: y ? Number(y[0]) : 0, month: m, day: dd ? Number(dd[1]) : 0 };
+}
+function oldestFirst(a, b){ return (a <= 0) - (b <= 0) || a - b; }
+function filtersActive(){ return !!(state.search || state.type || state.format || state.location || state.master || state.giftable || state.nft); }
+
+function makeGroup(key, label, count, fill){
+  const open = filtersActive() || openGroups.has(key);
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "group-btn";
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
+  btn.innerHTML = `<span>${esc(label)}</span><span class="gcount">${count}</span><span class="chev">${CHEV}</span>`;
+  const body = document.createElement("div");
+  body.className = "group-box" + (open ? " open" : "");
+  btn.onclick = () => {
+    const nowOpen = body.classList.toggle("open");
+    btn.setAttribute("aria-expanded", nowOpen ? "true" : "false");
+    nowOpen ? openGroups.add(key) : openGroups.delete(key);
+  };
+  fill(body);
+  const frag = document.createDocumentFragment();
+  frag.append(btn, body);
+  return frag;
+}
+
+function fillTitleBox(box, title, entries){
+  if(entries.length < YEAR_SPLIT_AT){
+    entries.forEach(r => box.appendChild(renderItem(r)));
+    return;
+  }
+  const byYear = new Map();
+  entries.forEach(r => {
+    const p = dateParts(r);
+    if(!byYear.has(p.year)) byYear.set(p.year, []);
+    byYear.get(p.year).push({ r, month: p.month, day: p.day });
+  });
+  const splitMonths = entries.length >= MONTH_SPLIT_AT;
+  [...byYear.keys()].sort(oldestFirst).forEach(year => {
+    const items = byYear.get(year).sort((a, b) => oldestFirst(a.month + 1, b.month + 1) || oldestFirst(a.day, b.day));
+    const yearLabel = year ? String(year) : "Undated";
+    box.appendChild(makeGroup(title + "|" + year, yearLabel, items.length, yearBody => {
+      if(!splitMonths){
+        items.forEach(x => yearBody.appendChild(renderItem(x.r)));
+        return;
+      }
+      const byMonth = new Map();
+      items.forEach(x => {
+        if(!byMonth.has(x.month)) byMonth.set(x.month, []);
+        byMonth.get(x.month).push(x.r);
+      });
+      [...byMonth.keys()].sort((a, b) => oldestFirst(a + 1, b + 1)).forEach(m => {
+        const list = byMonth.get(m);
+        const monthLabel = m >= 0 ? MONTH_NAMES[m] : "No month";
+        yearBody.appendChild(makeGroup(title + "|" + year + "|" + m, monthLabel, list.length, monthBody => {
+          list.forEach(r => monthBody.appendChild(renderItem(r)));
+        }));
+      });
+    }));
+  });
 }
 
 function renderItem(r){
@@ -590,7 +682,21 @@ function updateTray(){
   document.getElementById("trayCount").textContent=n;
   document.getElementById("tray").classList.toggle("show", n>0);
 }
+function updateGiftWarn(){
+  const total = selected.size + otherSelections().size;
+  const needed = document.getElementById("giftCheck").checked && total > GIFT_LIMIT;
+  const ack = document.getElementById("giftAck");
+  document.getElementById("giftWarn").hidden = !needed;
+  ack.disabled = !needed;
+  if(!needed) ack.checked = false;
+  if(needed) document.getElementById("giftWarnText").textContent =
+    "You've ticked the gift box and selected " + total + " items. I gift up to " + GIFT_LIMIT +
+    " at a time.";
+}
+document.getElementById("giftCheck").addEventListener("change", updateGiftWarn);
+
 function renderSelList(){
+  updateGiftWarn();
   const ul=document.getElementById("selList"); ul.innerHTML="";
   const other=otherSelections();
   const total=selected.size+other.size;
@@ -702,6 +808,9 @@ document.getElementById("tradeForm").addEventListener("submit",e=>{
         + uniqueNG.join(", ")
         + ". Please remove them from your selection, or untick the gift box if you're trading for them.");
   }
+
+  if(gift && selected.size + other.size > GIFT_LIMIT && !document.getElementById("giftAck").checked)
+    return stop("Please tick the box under the gift option to confirm you've read the gifting limit before sending.");
 
   // identical request sent moments ago
   const fp=submissionFingerprint(gift, other);
