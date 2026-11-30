@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mazing's Wants</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<style>
+:root{
+  --bg:#f8f5f0; --card:#fffdfa; --soft:#f1ebe1; --border:#e5dccc;
+  --text:#3a332c; --muted:#8a7d6c; --accent:#a8622f; --accent-soft:#f0e0cd;
+  --good:#4f8a5b; --good-soft:#e4efe2;
+  --radius-sm:8px; --radius-md:10px; --radius-lg:14px;
+  --ease:cubic-bezier(.2,.7,.3,1);
+}
+*{box-sizing:border-box}
+body{font-family:'Work Sans',sans-serif;background:var(--bg);color:var(--text);max-width:980px;margin:0 auto;padding:32px 20px 80px;line-height:1.55;font-size:15.5px}
+a{color:var(--accent)}
+h1{font-family:'Fraunces',serif;font-size:2.6rem;font-weight:600;margin:0 0 6px;letter-spacing:-.02em;line-height:1.1}
+.collection-nav{display:inline-flex;gap:4px;background:var(--soft);border-radius:10px;padding:4px;margin-bottom:18px}
+.collection-nav a{padding:8px 18px;border-radius:7px;font-weight:600;font-size:.9rem;color:var(--muted);text-decoration:none;transition:background .15s var(--ease),color .15s var(--ease)}
+.collection-nav a.active{background:var(--card);color:var(--accent);border:1px solid var(--border)}
+.subtitle{color:var(--muted);margin:0 0 22px;font-size:.98rem}
+.toolbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:12px 0 10px;margin-bottom:6px}
+.toolbar-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=search]{flex:1;min-width:220px;padding:13px 14px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--card);font:inherit}
+input[type=search]:focus{outline:none;border-color:var(--accent)}
+.resultcount{color:var(--muted);font-size:.85rem;margin:8px 2px 0}
+.category{margin:26px 0 0}
+.category-head{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;font:inherit;text-align:left;cursor:pointer;color:var(--text)}
+.category-head h2{font-family:'Fraunces',serif;font-size:1.3rem;font-weight:600;margin:0}
+.category-head .count{font-size:.78rem;font-weight:500;color:var(--muted);background:var(--soft);border-radius:6px;padding:2px 9px}
+.category-head .chev{margin-left:auto;color:var(--muted);transition:transform .15s var(--ease)}
+.category-head[aria-expanded=true] .chev{transform:rotate(90deg)}
+.category-content{display:none;padding:4px 4px 0}
+.category-content.open{display:block}
+.letter-head{font-size:1rem;font-weight:700;color:var(--muted);letter-spacing:.05em;margin:22px 4px 9px;text-transform:uppercase}
+.title-btn{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px 16px;font-family:'Fraunces',serif;font-size:1.08rem;font-weight:600;text-align:left;margin-bottom:8px;cursor:pointer;color:var(--text)}
+.title-btn:hover{border-color:var(--accent)}
+.title-btn .vcount{font:500 .78rem 'Work Sans',sans-serif;color:var(--muted);background:var(--soft);border-radius:6px;padding:2px 9px}
+.title-btn .chev{margin-left:auto;color:var(--muted);transition:transform .15s var(--ease)}
+.title-btn[aria-expanded=true] .chev{transform:rotate(90deg)}
+.title-box{display:none;border:1px solid var(--border);border-radius:var(--radius-md);padding:6px 18px;margin:-2px 0 12px;background:var(--card)}
+.title-box.open{display:block}
+.item{padding:14px 0;border-bottom:1px solid var(--border)}
+.item:last-child{border-bottom:none}
+.item-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
+.item-date{font-weight:600}
+.item-sub{color:var(--muted);font-size:.86rem;margin-top:4px}
+.item-actions{display:flex;gap:14px;margin-top:7px;font-size:.85rem}
+.item-actions a{color:var(--accent);text-decoration:none}
+.item-actions a:hover{text-decoration:underline}
+.empty{text-align:center;color:var(--muted);padding:60px 20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);margin-top:20px}
+.loading,.error{color:var(--muted);padding:30px 10px;text-align:center}
+@media(max-width:560px){body{padding:22px 14px 60px}h1{font-size:2.15rem}.collection-nav a{padding:8px 13px}.title-btn{padding:13px 12px}}
+</style>
+</head>
+<body>
+<div class="collection-nav">
+  <a href="index.html">Videos</a>
+  <a href="audio.html">Audio</a>
+  <a href="wants.html" class="active">Wants</a>
+</div>
+
+<h1>Mazing's Wants</h1>
+<p class="subtitle">Items I'm looking for. If you have something listed, please contact me separately.</p>
+
+<div class="toolbar">
+  <div class="toolbar-row">
+    <input type="search" id="search" placeholder="Search title, date, master or format" aria-label="Search wants">
+  </div>
+  <div class="resultcount" id="resultCount">Loading wants…</div>
+</div>
+
+<div id="list"><div class="loading">Loading wants…</div></div>
+
+<script>
+const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSoRy5TtpW0igavzsGeFPJyxVmfShOncsDrRO_e3CI0MjASPeoL3KJCIs121cMyfwQdzKntycu-BAV3/pub?gid=466451151&single=true&output=csv";
+
+let rows = [];
+const CATEGORY_ORDER = ["Want", "Original", "VOB – Missing Smalls"];
+const CATEGORY_LABELS = {
+  "want": "Want",
+  "wants": "Want",
+  "original": "Original",
+  "original wanted": "Original",
+  "looking for original": "Original",
+  "looking for originals": "Original",
+  "vob missing smalls": "VOB – Missing Smalls",
+  "vob – missing smalls": "VOB – Missing Smalls",
+  "vob - missing smalls": "VOB – Missing Smalls",
+  "vob missing small": "VOB – Missing Smalls"
+};
+const openCategories = new Set(CATEGORY_ORDER);
+const openTitles = new Set();
+
+function field(row, names){
+  for(const name of names){
+    for(const key in row){
+      if(key && key.trim().toLowerCase() === name.toLowerCase()){
+        const value = (row[key] ?? "").toString().trim();
+        if(value) return value;
+      }
+    }
+  }
+  return "";
+}
+const get = {
+  category:r=>field(r,["Category","Want Category","Type"]),
+  title:r=>field(r,["Title"]),
+  date:r=>field(r,["Date","Recording Date","Release Date"]),
+  master:r=>field(r,["Master","Source"]),
+  format:r=>field(r,["Format","File Type","Filetype"]),
+  size:r=>field(r,["Size","File Size"]),
+  link:r=>field(r,["Link","URL"])
+};
+function normaliseCategory(value){
+  const key = value.toLowerCase().replace(/\s+/g," ").trim();
+  return CATEGORY_LABELS[key] || "";
+}
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function safeURL(value){
+  try{
+    const url = new URL(value, window.location.href);
+    return ["http:","https:"].includes(url.protocol) ? url.href : "";
+  }catch(e){ return ""; }
+}
+function groupKey(title){
+  const first = (title || "").trim().charAt(0).toUpperCase();
+  return /^[A-Z]$/.test(first) ? first : "#";
+}
+function rowSearchText(row){
+  return [get.title(row),get.date(row),get.master(row),get.format(row),get.size(row),get.category(row)].join(" ").toLowerCase();
+}
+function render(){
+  const query = document.getElementById("search").value.trim().toLowerCase();
+  const matched = rows.filter(row=>!query || rowSearchText(row).includes(query));
+  const countTitles = new Set(matched.map(get.title)).size;
+  document.getElementById("resultCount").textContent =
+    `${matched.length} item${matched.length===1?"":"s"} · ${countTitles} title${countTitles===1?"":"s"}`;
+
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+  if(!matched.length){
+    list.innerHTML = `<div class="empty">${rows.length ? "No wants match your search." : "There are no wants listed yet."}</div>`;
+    return;
+  }
+
+  CATEGORY_ORDER.forEach(category=>{
+    const categoryRows = matched.filter(row=>normaliseCategory(get.category(row))===category);
+    if(!categoryRows.length) return;
+
+    const section = document.createElement("section");
+    section.className = "category";
+    const head = document.createElement("button");
+    head.className = "category-head";
+    head.type = "button";
+    head.setAttribute("aria-expanded",openCategories.has(category)?"true":"false");
+    head.innerHTML = `<h2>${escapeHTML(category)}</h2><span class="count">${categoryRows.length} item${categoryRows.length===1?"":"s"}</span><span class="chev">›</span>`;
+    const content = document.createElement("div");
+    content.className = "category-content" + (openCategories.has(category)?" open":"");
+    head.addEventListener("click",()=>{
+      if(openCategories.has(category)) openCategories.delete(category);
+      else openCategories.add(category);
+      content.classList.toggle("open",openCategories.has(category));
+      head.setAttribute("aria-expanded",openCategories.has(category)?"true":"false");
+    });
+
+    const byLetter = {};
+    categoryRows.forEach(row=>{
+      const letter = groupKey(get.title(row));
+      (byLetter[letter] ??= {});
+      (byLetter[letter][get.title(row)] ??= []).push(row);
+    });
+
+    Object.keys(byLetter).sort().forEach(letter=>{
+      const letterHead = document.createElement("div");
+      letterHead.className = "letter-head";
+      letterHead.textContent = letter;
+      content.appendChild(letterHead);
+
+      Object.keys(byLetter[letter]).sort((a,b)=>a.localeCompare(b)).forEach(title=>{
+        const entries = byLetter[letter][title];
+        const key = category+"::"+title;
+        const titleButton = document.createElement("button");
+        titleButton.type = "button";
+        titleButton.className = "title-btn";
+        titleButton.setAttribute("aria-expanded",openTitles.has(key)?"true":"false");
+        titleButton.innerHTML = `<span>${escapeHTML(title)}</span><span class="vcount">${entries.length}</span><span class="chev">›</span>`;
+
+        const box = document.createElement("div");
+        box.className = "title-box" + (openTitles.has(key)?" open":"");
+        titleButton.addEventListener("click",()=>{
+          if(openTitles.has(key)) openTitles.delete(key);
+          else openTitles.add(key);
+          box.classList.toggle("open",openTitles.has(key));
+          titleButton.setAttribute("aria-expanded",openTitles.has(key)?"true":"false");
+        });
+
+        entries.forEach(row=>{
+          const item = document.createElement("div");
+          item.className = "item";
+          const date = get.date(row);
+          const meta = [get.master(row),get.format(row),get.size(row)].filter(Boolean);
+          const link = safeURL(get.link(row));
+          item.innerHTML = `
+            <div class="item-line">${date ? `<span class="item-date">${escapeHTML(date)}</span>` : ""}${meta.length ? `<span class="item-sub">${meta.map(escapeHTML).join(" · ")}</span>` : ""}</div>
+            ${link ? `<div class="item-actions"><a href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer">Open link ↗</a></div>` : ""}
+          `;
+          box.appendChild(item);
+        });
+        content.appendChild(titleButton);
+        content.appendChild(box);
+      });
+    });
+
+    section.appendChild(head);
+    section.appendChild(content);
+    list.appendChild(section);
+  });
+
+  const unrecognised = matched.filter(row=>!normaliseCategory(get.category(row)));
+  if(unrecognised.length){
+    const note = document.createElement("div");
+    note.className = "empty";
+    note.textContent = `${unrecognised.length} item${unrecognised.length===1?" has":"s have"} an unrecognised or blank Category value. Please check the spreadsheet category spelling.`;
+    list.appendChild(note);
+  }
+}
+
+document.getElementById("search").addEventListener("input",render);
+Papa.parse(CSV_URL,{
+  download:true,
+  header:true,
+  skipEmptyLines:true,
+  complete: result=>{
+    rows = result.data.filter(row=>get.title(row));
+    render();
+  },
+  error: ()=>{
+    document.getElementById("resultCount").textContent = "Unable to load the Wants spreadsheet.";
+    document.getElementById("list").innerHTML = '<div class="error">The list could not be loaded. Please try refreshing the page.</div>';
+  }
+});
+</script>
+</body>
+</html>
