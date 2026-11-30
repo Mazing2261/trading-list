@@ -54,6 +54,8 @@ input[type=search]:focus{outline:none;border-color:var(--accent)}
 .empty{text-align:center;color:var(--muted);padding:60px 20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);margin-top:20px}
 .loading,.error{color:var(--muted);padding:30px 10px;text-align:center}
 @media(max-width:560px){body{padding:22px 14px 60px}h1{font-size:2.15rem}.collection-nav a{padding:8px 13px}.title-btn{padding:13px 12px}}
+.category-content.open{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-md);margin-top:6px;padding:0 16px}
+.want-details{color:var(--text)}
 </style>
 </head>
 <body>
@@ -79,21 +81,22 @@ input[type=search]:focus{outline:none;border-color:var(--accent)}
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSoRy5TtpW0igavzsGeFPJyxVmfShOncsDrRO_e3CI0MjASPeoL3KJCIs121cMyfwQdzKntycu-BAV3/pub?gid=466451151&single=true&output=csv";
 
 let rows = [];
-const CATEGORY_ORDER = ["Want", "Original", "VOB – Missing Smalls"];
+const CATEGORY_ORDER = ["Looking for Original Files", "VOB – Missing Smalls", "Wants"];
 const CATEGORY_LABELS = {
-  "want": "Want",
-  "wants": "Want",
-  "original": "Original",
-  "original wanted": "Original",
-  "looking for original": "Original",
-  "looking for originals": "Original",
+  "want": "Wants",
+  "wants": "Wants",
+  "looking for original files": "Looking for Original Files",
+  "original": "Looking for Original Files",
+  "original wanted": "Looking for Original Files",
+  "looking for original": "Looking for Original Files",
+  "looking for originals": "Looking for Original Files",
   "vob missing smalls": "VOB – Missing Smalls",
   "vob – missing smalls": "VOB – Missing Smalls",
   "vob - missing smalls": "VOB – Missing Smalls",
   "vob missing small": "VOB – Missing Smalls"
 };
-const openCategories = new Set(CATEGORY_ORDER);
-const openTitles = new Set();
+const openCategories = new Set();
+
 
 function field(row, names){
   for(const name of names){
@@ -107,13 +110,13 @@ function field(row, names){
   return "";
 }
 const get = {
-  category:r=>field(r,["Category","Want Category","Type"]),
+  category:r=>field(r,["Category","Want Category"]),
   title:r=>field(r,["Title"]),
   date:r=>field(r,["Date","Recording Date","Release Date"]),
   master:r=>field(r,["Master","Source"]),
-  format:r=>field(r,["Format","File Type","Filetype"]),
+  format:r=>field(r,["Format","Type","File Type","Filetype"]),
   size:r=>field(r,["Size","File Size"]),
-  link:r=>field(r,["Link","URL"])
+
 };
 function normaliseCategory(value){
   const key = value.toLowerCase().replace(/\s+/g," ").trim();
@@ -121,16 +124,6 @@ function normaliseCategory(value){
 }
 function escapeHTML(value){
   return String(value ?? "").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function safeURL(value){
-  try{
-    const url = new URL(value, window.location.href);
-    return ["http:","https:"].includes(url.protocol) ? url.href : "";
-  }catch(e){ return ""; }
-}
-function groupKey(title){
-  const first = (title || "").trim().charAt(0).toUpperCase();
-  return /^[A-Z]$/.test(first) ? first : "#";
 }
 function rowSearchText(row){
   return [get.title(row),get.date(row),get.master(row),get.format(row),get.size(row),get.category(row)].join(" ").toLowerCase();
@@ -144,77 +137,39 @@ function render(){
 
   const list = document.getElementById("list");
   list.innerHTML = "";
-  if(!matched.length){
-    list.innerHTML = `<div class="empty">${rows.length ? "No wants match your search." : "There are no wants listed yet."}</div>`;
-    return;
-  }
 
   CATEGORY_ORDER.forEach(category=>{
     const categoryRows = matched.filter(row=>normaliseCategory(get.category(row))===category);
-    if(!categoryRows.length) return;
+    categoryRows.sort((a,b)=>get.title(a).localeCompare(get.title(b),undefined,{sensitivity:"base"}) || get.date(a).localeCompare(get.date(b)));
 
     const section = document.createElement("section");
     section.className = "category";
     const head = document.createElement("button");
     head.className = "category-head";
     head.type = "button";
-    head.setAttribute("aria-expanded",openCategories.has(category)?"true":"false");
+    head.setAttribute("aria-expanded",(query || openCategories.has(category))?"true":"false");
     head.innerHTML = `<h2>${escapeHTML(category)}</h2><span class="count">${categoryRows.length} item${categoryRows.length===1?"":"s"}</span><span class="chev">›</span>`;
     const content = document.createElement("div");
-    content.className = "category-content" + (openCategories.has(category)?" open":"");
+    content.className = "category-content" + ((query || openCategories.has(category))?" open":"");
     head.addEventListener("click",()=>{
-      if(openCategories.has(category)) openCategories.delete(category);
+      if(content.classList.contains("open")) openCategories.delete(category);
       else openCategories.add(category);
-      content.classList.toggle("open",openCategories.has(category));
-      head.setAttribute("aria-expanded",openCategories.has(category)?"true":"false");
+      const expanded = content.classList.toggle("open");
+      head.setAttribute("aria-expanded",String(expanded));
     });
 
-    const byLetter = {};
+    if(!categoryRows.length){
+      const empty = document.createElement("div");
+      empty.className = "item";
+      empty.textContent = query ? "No matching items." : "No items currently listed.";
+      content.appendChild(empty);
+    }
     categoryRows.forEach(row=>{
-      const letter = groupKey(get.title(row));
-      (byLetter[letter] ??= {});
-      (byLetter[letter][get.title(row)] ??= []).push(row);
-    });
-
-    Object.keys(byLetter).sort().forEach(letter=>{
-      const letterHead = document.createElement("div");
-      letterHead.className = "letter-head";
-      letterHead.textContent = letter;
-      content.appendChild(letterHead);
-
-      Object.keys(byLetter[letter]).sort((a,b)=>a.localeCompare(b)).forEach(title=>{
-        const entries = byLetter[letter][title];
-        const key = category+"::"+title;
-        const titleButton = document.createElement("button");
-        titleButton.type = "button";
-        titleButton.className = "title-btn";
-        titleButton.setAttribute("aria-expanded",openTitles.has(key)?"true":"false");
-        titleButton.innerHTML = `<span>${escapeHTML(title)}</span><span class="vcount">${entries.length}</span><span class="chev">›</span>`;
-
-        const box = document.createElement("div");
-        box.className = "title-box" + (openTitles.has(key)?" open":"");
-        titleButton.addEventListener("click",()=>{
-          if(openTitles.has(key)) openTitles.delete(key);
-          else openTitles.add(key);
-          box.classList.toggle("open",openTitles.has(key));
-          titleButton.setAttribute("aria-expanded",openTitles.has(key)?"true":"false");
-        });
-
-        entries.forEach(row=>{
-          const item = document.createElement("div");
-          item.className = "item";
-          const date = get.date(row);
-          const meta = [get.master(row),get.format(row),get.size(row)].filter(Boolean);
-          const link = safeURL(get.link(row));
-          item.innerHTML = `
-            <div class="item-line">${date ? `<span class="item-date">${escapeHTML(date)}</span>` : ""}${meta.length ? `<span class="item-sub">${meta.map(escapeHTML).join(" · ")}</span>` : ""}</div>
-            ${link ? `<div class="item-actions"><a href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer">Open link ↗</a></div>` : ""}
-          `;
-          box.appendChild(item);
-        });
-        content.appendChild(titleButton);
-        content.appendChild(box);
-      });
+      const item = document.createElement("div");
+      item.className = "item";
+      const details = [get.date(row),get.master(row),get.format(row),get.size(row)].filter(Boolean);
+      item.innerHTML = `<strong>${escapeHTML(get.title(row))}</strong>${details.length ? ` <span class="want-details">— ${details.map(escapeHTML).join(" — ")}</span>` : ""}`;
+      content.appendChild(item);
     });
 
     section.appendChild(head);
