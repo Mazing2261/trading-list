@@ -287,12 +287,10 @@ input[type="search"]:focus{outline:none; border-color:var(--accent)}
 
 <div id="list"></div>
 
-<!-- floating request button -->
 <div class="tray" id="tray">
   <button id="openRequest">Request trade <span class="count" id="trayCount">0</span></button>
 </div>
 
-<!-- request modal -->
 <div class="overlay" id="overlay">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <div class="sheet-head">
@@ -324,7 +322,6 @@ input[type="search"]:focus{outline:none; border-color:var(--accent)}
   </div>
 </div>
 
-<!-- image lightbox -->
 <div class="lightbox" id="lightbox" aria-hidden="true">
   <button class="lb-close" id="lbClose" aria-label="Close image"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
   <button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11 4L6 9L11 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -361,7 +358,6 @@ const CHEV = '<svg width="14" height="14" viewBox="0 0 18 18" fill="none" xmlns=
 const openItems = new Set();
 const state = { search:"", letter:"ALL", type:"", format:"", location:"", master:"", giftable:false, nft:"" };
 
-/* read a cell by any of several possible header names, case-insensitively */
 function field(row, names){
   for (const n of names){
     for (const k in row){
@@ -388,7 +384,6 @@ const get = {
   nft:r=>field(r,["NFT","NFT Status","NFT Date","Status"]),
   image:r=>field(r,["Image","Images","Screenshot","Screenshots","Thumbnail","Poster","Img","Photo","Picture"]),
 };
-// a recording may list several image URLs separated by commas or new lines
 const imgs = r => get.image(r).split(/[\n,]+/).map(s=>s.trim())
   .filter(s => /^https?:\/\//i.test(s) || /\.(jpe?g|png|gif|webp|avif|svg)(\?.*)?$/i.test(s));
 const firstImg = r => imgs(r)[0] || "";
@@ -403,7 +398,6 @@ Papa.parse(CSV_URL,{download:true,header:true,skipEmptyLines:true,complete:res=>
   render();
 }});
 
-/* ---- filters ---- */
 function uniq(getter){
   return [...new Set(rows.map(getter).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
 }
@@ -446,7 +440,6 @@ function clearFilters(){
   render();
 }
 
-/* ---- matching ---- */
 function matches(r){
   const q=state.search;
   if(q){
@@ -467,7 +460,6 @@ function groupKey(t){
   return c>="A"&&c<="Z" ? c : "#";
 }
 
-/* ---- render ---- */
 function render(){
   const matched = rows.filter(matches);
   renderAlpha(matched);
@@ -485,7 +477,6 @@ function render(){
     updateFilterCount(); return;
   }
 
-  // group: letter -> title -> entries
   const byLetter={};
   visible.forEach(r=>{
     const L=groupKey(get.title(r));
@@ -677,7 +668,6 @@ function updateFilterCount(){
   if(n){ c.textContent=n; c.hidden=false; } else c.hidden=true;
 }
 
-/* ---- request tray + modal ---- */
 function updateTray(){
   const n=selected.size + otherSelections().size;
   document.getElementById("trayCount").textContent=n;
@@ -723,7 +713,6 @@ function renderSelList(){
 function openModal(){ renderSelList(); clearFormError(); document.getElementById("overlay").classList.add("show"); }
 function closeModal(){ document.getElementById("overlay").classList.remove("show"); }
 
-/* ---- image lightbox ---- */
 let lbImages=[], lbIndex=0;
 function openLightbox(images, title, location){
   lbImages=images; lbIndex=0;
@@ -771,7 +760,6 @@ document.addEventListener("keydown",e=>{
 function showFormError(msg){ const el=document.getElementById("formError"); el.textContent=msg; el.hidden=false; }
 function clearFormError(){ const el=document.getElementById("formError"); el.textContent=""; el.hidden=true; }
 
-/* fingerprint a submission so we can spot an identical one sent moments later */
 function submissionFingerprint(gift, other){
   const f=document.getElementById("tradeForm");
   const email=(f.email.value||"").trim().toLowerCase();
@@ -798,7 +786,6 @@ document.getElementById("tradeForm").addEventListener("submit",e=>{
 
   const gift=document.getElementById("giftCheck").checked;
 
-  // gift box ticked, but some picks aren't giftable (checked across both types)
   if(gift){
     const notGiftable=[];
     selected.forEach(v=>{ if(!v.giftable) notGiftable.push(MEDIA.toUpperCase()+": "+v.title); });
@@ -813,12 +800,10 @@ document.getElementById("tradeForm").addEventListener("submit",e=>{
   if(gift && selected.size + other.size > GIFT_LIMIT && !document.getElementById("giftAck").checked)
     return stop("Please tick the box under the gift option to confirm you've read the gifting limit before sending.");
 
-  // identical request sent moments ago
   const fp=submissionFingerprint(gift, other);
   if(isDuplicate(fp))
     return stop("It looks like you just sent this exact request a moment ago. If you didn't get a confirmation, please wait a few minutes before trying again so it isn't sent twice.");
 
-  // all good — build the email fields and let it submit
   const lineFor=(v,label)=>label.toUpperCase()+" - "+[v.title,v.master,v.date,v.location,v.link].filter(Boolean).join(" — ")+(v.giftable?" — Giftable":"");
   const ownLines=[...selected.values()].map(v=>lineFor(v,MEDIA));
   const otherLines=[...other.values()].map(v=>lineFor(v,OTHER_MEDIA));
@@ -833,22 +818,17 @@ document.getElementById("tradeForm").addEventListener("submit",e=>{
   if(vCount) parts.push(vCount+" video"+(vCount===1?"":"s"));
   if(aCount) parts.push(aCount+" audio"+(aCount===1?"":"s"));
   const summary=parts.join(" + ");
-  // subject stays the same for a given person so their requests thread together
   document.getElementById("formSubject").value="Trade request — "+email;
-  // sender name carries the at-a-glance detail without breaking threading
   document.getElementById("formFromName").value=(gift?"GIFT · ":"Trade · ")+summary;
   rememberSubmit(fp);
 
-  // clear both sets of selections now that they're being sent together
   saveSelections(LS_KEY, new Map());
   saveSelections(LS_OTHER_KEY, new Map());
 
-  // guard against double-clicks while the page navigates to the confirmation
   const b=document.getElementById("sendBtn");
   setTimeout(()=>{ b.disabled=true; b.textContent="Sending…"; },0);
 });
 
-// re-enable the button if the user returns via the back button (cached page)
 window.addEventListener("pageshow",e=>{
   if(e.persisted){ const b=document.getElementById("sendBtn"); b.disabled=false; b.textContent="Send request"; }
 });
