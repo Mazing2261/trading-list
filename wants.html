@@ -6,49 +6,13 @@
 <title>Mazing's Wants</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
-<style>
-:root{
-  --bg:#f8f5f0; --card:#fffdfa; --soft:#f1ebe1; --border:#e5dccc;
-  --text:#3a332c; --muted:#8a7d6c; --accent:#a8622f; --accent-soft:#f0e0cd;
-  --good:#4f8a5b; --good-soft:#e4efe2;
-  --radius-sm:8px; --radius-md:10px; --radius-lg:14px;
-  --ease:cubic-bezier(.2,.7,.3,1);
-}
-*{box-sizing:border-box;}
-body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);max-width:980px;margin:0 auto;padding:32px 20px 80px;line-height:1.55;font-size:15.5px;}
-a{color:var(--accent);}
-h1{font-family:'Lora',serif;font-size:2.6rem;font-weight:600;margin:0 0 6px;letter-spacing:-.02em;line-height:1.1;}
-.collection-nav{display:inline-flex;gap:4px;background:var(--soft);border-radius:10px;padding:4px;margin-bottom:18px;}
-.collection-nav a{padding:8px 18px;border-radius:7px;font-weight:600;font-size:.9rem;color:var(--muted);text-decoration:none;transition:background .15s var(--ease),color .15s var(--ease);}
-.collection-nav a.active{background:var(--card);color:var(--accent);border:1px solid var(--border);}
-.subtitle{color:var(--muted);margin:0 0 22px;font-size:.98rem;}
-.toolbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:12px 0 10px;margin-bottom:6px;}
-.toolbar-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
-input[type=search]{flex:1;min-width:220px;padding:13px 14px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--card);font:inherit;}
-input[type=search]:focus{outline:none;border-color:var(--accent);}
-.resultcount{color:var(--muted);font-size:.85rem;margin:8px 2px 0;}
-.category{margin:26px 0 0;}
-.category-head{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;font:inherit;text-align:left;cursor:pointer;color:var(--text);}
-.category-head h2{font-family:'Lora',serif;font-size:1.3rem;font-weight:600;margin:0;}
-.category-head .count{font-size:.78rem;font-weight:500;color:var(--muted);background:var(--soft);border-radius:6px;padding:2px 9px;}
-.category-head .chev{margin-left:auto;color:var(--muted);transition:transform .15s var(--ease);}
-.category-head[aria-expanded=true] .chev{transform:rotate(90deg);}
-.category-content{display:none;padding:4px 4px 0;}
-.category-content.open{display:block;}
-.item{padding:14px 0;border-bottom:1px solid var(--border);}
-.item:last-child{border-bottom:none;}
-.empty{text-align:center;color:var(--muted);padding:60px 20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);margin-top:20px;}
-.loading,.error{color:var(--muted);padding:30px 10px;text-align:center;}
-@media(max-width:560px){body{padding:22px 14px 60px;}h1{font-size:2.15rem;}.collection-nav a{padding:8px 13px;}.title-btn{padding:13px 12px;}}
-.category-content.open{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-md);margin-top:6px;padding:0 16px;}
-.want-details{color:var(--text);}
-</style>
+<link rel="stylesheet" href="wants.css">
 </head>
 <body>
 <div class="collection-nav">
   <a href="index.html">Videos</a>
   <a href="audio.html">Audio</a>
-  <a href="wants.html" class="active">Wants</a>
+  <a href="wants.html" class="active" aria-current="page">Wants</a>
 </div>
 
 <h1>Mazing's Wants</h1>
@@ -58,120 +22,11 @@ input[type=search]:focus{outline:none;border-color:var(--accent);}
   <div class="toolbar-row">
     <input type="search" id="search" placeholder="Search title, date, master or format" aria-label="Search wants">
   </div>
-  <div class="resultcount" id="resultCount">Loading wants…</div>
+  <div class="resultcount" id="resultCount" role="status">Loading wants…</div>
 </div>
 
 <div id="list"><div class="loading">Loading wants…</div></div>
 
-<script>
-const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSoRy5TtpW0igavzsGeFPJyxVmfShOncsDrRO_e3CI0MjASPeoL3KJCIs121cMyfwQdzKntycu-BAV3/pub?gid=466451151&single=true&output=csv";
-
-let rows = [];
-const CATEGORY_ORDER = ["Looking for Original Files", "VOB – Missing Smalls", "Wants"];
-const CATEGORY_LABELS = {
-  "want": "Wants",
-  "wants": "Wants",
-  "looking for original files": "Looking for Original Files",
-  "original": "Looking for Original Files",
-  "original wanted": "Looking for Original Files",
-  "looking for original": "Looking for Original Files",
-  "looking for originals": "Looking for Original Files",
-  "vob missing smalls": "VOB – Missing Smalls",
-  "vob – missing smalls": "VOB – Missing Smalls",
-  "vob - missing smalls": "VOB – Missing Smalls",
-  "vob missing small": "VOB – Missing Smalls"
-};
-const openCategories = new Set();
-
-function field(row, name) {
-  return String(row[name] ?? "").trim();
-}
-
-const get = {
-  category: row => field(row, "Category"),
-  title: row => field(row, "Title"),
-  date: row => field(row, "Date"),
-  master: row => field(row, "Master"),
-  format: row => field(row, "Format"),
-  size: row => field(row, "Size")
-};
-function normaliseCategory(value){
-  const key = value.toLowerCase().replace(/\s+/g," ").trim();
-  return CATEGORY_LABELS[key] || "";
-}
-function escapeHTML(value){
-  return String(value ?? "").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function rowSearchText(row){
-  return [get.title(row),get.date(row),get.master(row),get.format(row),get.size(row),get.category(row)].join(" ").toLowerCase();
-}
-function render(){
-  const query = document.getElementById("search").value.trim().toLowerCase();
-  const matched = rows.filter(row=>!query || rowSearchText(row).includes(query));
-  const countTitles = new Set(matched.map(get.title)).size;
-  document.getElementById("resultCount").textContent =
-    `${matched.length} item${matched.length===1?"":"s"} · ${countTitles} title${countTitles===1?"":"s"}`;
-
-  const list = document.getElementById("list");
-  list.innerHTML = "";
-
-  CATEGORY_ORDER.forEach(category=>{
-    const categoryRows = matched.filter(row=>normaliseCategory(get.category(row))===category);
-    categoryRows.sort((a,b)=>get.title(a).localeCompare(get.title(b),undefined,{sensitivity:"base"}) || get.date(a).localeCompare(get.date(b)));
-
-    const section = document.createElement("section");
-    section.className = "category";
-    const head = document.createElement("button");
-    head.className = "category-head";
-    head.type = "button";
-    head.setAttribute("aria-expanded",(query || openCategories.has(category))?"true":"false");
-    head.innerHTML = `<h2>${escapeHTML(category)}</h2><span class="count">${categoryRows.length} item${categoryRows.length===1?"":"s"}</span><span class="chev">›</span>`;
-    const content = document.createElement("div");
-    content.className = "category-content" + ((query || openCategories.has(category))?" open":"");
-    head.addEventListener("click",()=>{
-      if(content.classList.contains("open")) openCategories.delete(category);
-      else openCategories.add(category);
-      const expanded = content.classList.toggle("open");
-      head.setAttribute("aria-expanded",String(expanded));
-    });
-
-    if(!categoryRows.length){
-      const empty = document.createElement("div");
-      empty.className = "item";
-      empty.textContent = query ? "No matching items." : "No items currently listed.";
-      content.appendChild(empty);
-    }
-    categoryRows.forEach(row=>{
-      const item = document.createElement("div");
-      item.className = "item";
-      const details = [get.date(row),get.master(row),get.format(row),get.size(row)].filter(Boolean);
-      item.innerHTML = `<strong>${escapeHTML(get.title(row))}</strong>${details.length ? ` <span class="want-details">— ${details.map(escapeHTML).join(" — ")}</span>` : ""}`;
-      content.appendChild(item);
-    });
-
-    section.appendChild(head);
-    section.appendChild(content);
-    list.appendChild(section);
-  });
-
-}
-
-document.getElementById("search").addEventListener("input",render);
-Papa.parse(CSV_URL,{
-  download:true,
-  header:true,
-  transformHeader: header => header.trim(),
-  skipEmptyLines:true,
-  complete: result=>{
-    // Keep uncategorised entries in the sheet, but off the public list.
-    rows = result.data.filter(row=>get.title(row) && normaliseCategory(get.category(row)));
-    render();
-  },
-  error: ()=>{
-    document.getElementById("resultCount").textContent = "Unable to load the Wants spreadsheet.";
-    document.getElementById("list").innerHTML = '<div class="error">The list could not be loaded. Please try refreshing the page.</div>';
-  }
-});
-</script>
+<script src="wants.js"></script>
 </body>
 </html>
