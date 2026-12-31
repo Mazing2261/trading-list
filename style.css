@@ -114,6 +114,7 @@ input[type="search"]:focus{outline:none; border-color:var(--accent);}
 .badges{display:inline-flex; gap:6px; flex-wrap:wrap;}
 .badge{font-size:.7rem; font-weight:600; padding:3px 9px; border-radius:6px; letter-spacing:.02em;}
 .b-gift{background:var(--gift-soft); color:var(--gift);}
+.b-encora{background:#e2eaf1; color:#45647c;}
 .item-detail{display:none; margin-top:10px;}
 .item-detail.open{display:block;}
 .detail-block{background:#f6efe3; border:1px solid var(--border); border-radius:var(--radius-sm); padding:11px 13px;
