@@ -6,7 +6,7 @@
 <title>Mazing's Audio Collection</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261231">
 </head>
 <body data-media="audio" data-csv="https://docs.google.com/spreadsheets/d/e/2PACX-1vSoRy5TtpW0igavzsGeFPJyxVmfShOncsDrRO_e3CI0MjASPeoL3KJCIs121cMyfwQdzKntycu-BAV3/pub?gid=1061892192&amp;single=true&amp;output=csv">
 
@@ -30,7 +30,7 @@
     <button class="subsection-toggle open" type="button">General ▴</button>
     <div class="subsection-content open">
       <ul>
-    <li>I aim to respond within 3–4 days; if you don't hear back it's likely I've missed the message, so please email me directly at <a href="mailto:mazing2261@protonmail.com">mazing2261@protonmail.com</a>.</li>
+    <li>I usually respond within 3–4 days. If you haven't heard back within a week, please email me directly at <a href="mailto:mazing2261@protonmail.com">mazing2261@protonmail.com</a>.</li>
     <li>I send all my links from Mega and prefer to trade through Mega and Google Drive if possible, but will accept other links on a case-by-case basis. Please do not send YouTube links — I will not accept them.</li>
     <li>If you notice errors, please let me know so I can fix them. Also, please reach out if there are any issues with the files you receive — I endeavour to check them but haven't listened to every audio in its entirety.</li>
     <li>The info files will be correct as of the time I received the audio. If you believe they are wrong or have been updated, please let me know so I can update them and send you the latest listing details.</li>
@@ -66,11 +66,11 @@
 
 <div class="toolbar">
   <div class="toolbar-row">
-    <input type="search" id="search" aria-label="Search collection" placeholder="Search title, cast, location or master">
+    <input type="search" id="search" aria-label="Search collection" placeholder="Search title, cast, date, master or format">
     <button class="toolbar-btn" id="filterToggle" aria-expanded="false" aria-controls="filters">Filters <span class="count" id="filterCount" hidden>0</span></button>
   </div>
   <div class="filters" id="filters"></div>
-  <div class="resultcount" id="resultCount" role="status"></div>
+  <div class="resultcount" id="resultCount" role="status">Loading collection…</div>
 </div>
 
 <div class="alpha" id="alpha"></div>
@@ -78,7 +78,7 @@
 <div id="list"></div>
 
 <div class="tray" id="tray">
-  <button id="openRequest">Request trade <span class="count" id="trayCount">0</span></button>
+  <button id="openRequest">Review request <span class="count" id="trayCount">0</span></button>
 </div>
 
 <div class="overlay" id="overlay">
@@ -87,7 +87,7 @@
       <h2 id="sheetTitle">Request a trade</h2>
       <button class="x" id="closeRequest" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
     </div>
-    <p class="hint">These are the audios you've selected. Remove any you didn't mean to include, then send.</p>
+    <p class="hint" id="requestHint">These are the audios you've selected. Remove any you didn't mean to include, then send.</p>
     <form action="https://api.web3forms.com/submit" method="POST" id="tradeForm">
       <input type="hidden" name="access_key" value="b10d163e-0268-470f-849a-eab42d7b58d0">
       <input type="hidden" name="from_name" id="formFromName" value="Trade request">
@@ -109,6 +109,12 @@
       <div class="form-error" id="formError" role="alert" hidden></div>
       <button type="submit" class="send" id="sendBtn">Send request</button>
     </form>
+    <div class="request-success" id="requestSuccess" role="status" tabindex="-1" hidden>
+      <p class="sent-summary" id="sentSummary"></p>
+      <p>Thanks for your request! I usually respond within 3–4 days.</p>
+      <p>If you haven't heard back within a week, please email me directly at <a href="mailto:mazing2261@protonmail.com">mazing2261@protonmail.com</a>.</p>
+      <button type="button" class="send" id="finishRequest">Done</button>
+    </div>
   </div>
 </div>
 
@@ -122,6 +128,12 @@
   <button class="lb-nav lb-next" id="lbNext" aria-label="Next"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 4L12 9L7 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>
 
-<script src="collection.js"></script>
+<script src="collection.js?v=20261231"></script>
+<script>
+if (typeof loadCollection !== "function") {
+    document.getElementById("resultCount").textContent = "The collection script could not load.";
+    document.getElementById("list").textContent = "Please refresh the page or contact me if the problem continues.";
+}
+</script>
 </body>
 </html>
